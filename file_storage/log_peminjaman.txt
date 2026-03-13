@@ -1,0 +1,9 @@
+LAPORAN RIWAYAT PEMINJAMAN BUKU PERPUSTAKAAN
+Decya Library
+Dicetak: 13-03-2026 19:52
+====================================================================================================
+Siswa: Putra              | Buku: Hello Bandung                | Pinjam: 13-03-2026 18:07 | Batas: 20-03-2026 18:07 | Kembali: Belum | Perpanjang: Tidak | Status: Dipinjam
+Siswa: Putra              | Buku: Hello Bandung                | Pinjam: 13-03-2026 18:07 | Batas: 20-03-2026 18:07 | Kembali: 13-03-2026 18:07 | Perpanjang: Tidak | Status: Dikembalikan
+Siswa: Putra              | Buku: Hello Bandung                | Pinjam: 13-03-2026 16:56 | Batas: 20-03-2026 16:56 | Kembali: 13-03-2026 18:07 | Perpanjang: Tidak | Status: Dikembalikan
+Siswa: Putra              | Buku: Hello Bandung                | Pinjam: 13-03-2026 16:45 | Batas: 20-03-2026 16:45 | Kembali: 13-03-2026 16:46 | Perpanjang: Tidak | Status: Dikembalikan
+Siswa: Putra              | Buku: Hello Bandung                | Pinjam: 13-03-2026 16:44 | Batas: 20-03-2026 16:44 | Kembali: Belum | Perpanjang: Tidak | Status: Dikembalikan

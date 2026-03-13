@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Siswa — Decya Library</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Fraunces:ital,wght@0,300;0,400;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#355872',
+                        'navy-dark': '#243d50',
+                        'navy-light': '#4a7494',
+                        blue: '#7AAACE',
+                        sky: '#9CD5FF',
+                        cream: '#F7F8F0',
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Fraunces"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(53,88,114,.15); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #7AAACE; }
+    </style>
+</head>
+<body class="bg-cream font-sans text-slate-800 antialiased min-h-screen flex flex-col pt-16">
+
+    <nav class="fixed top-0 left-0 right-0 h-16 bg-navy z-[100] flex items-center justify-between px-5 shadow-md">
+        <div class="flex items-center gap-4">
+            <div class="w-9 h-9 bg-sky/10 border border-sky/20 rounded-lg flex items-center justify-center">
+                <i data-lucide="library" class="w-5 h-5 text-sky"></i>
+            </div>
+            <div>
+                <div class="text-xs text-sky/70 font-medium">Halo, <span class="text-cream font-bold">{{ session['user'] }}</span></div>
+                <div class="font-display font-light text-cream text-sm tracking-wide">Decya <em class="italic text-sky font-semibold not-italic">Library</em></div>
+            </div>
+        </div>
+        <a href="/logout" class="px-3 py-1.5 border border-transparent hover:border-cream/30 text-cream/70 hover:text-cream rounded-md text-xs font-semibold transition-colors flex items-center gap-1.5">
+            <i data-lucide="log-out" class="w-4 h-4"></i> <span class="hidden sm:inline">Logout</span>
+        </a>
+    </nav>
+
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}
+                <div class="p-3.5 mb-6 rounded-lg text-sm flex items-center gap-2 border shadow-sm {% if category == 'danger' %}bg-red-50 text-red-700 border-red-200{% elif category == 'warning' %}bg-amber-50 text-amber-700 border-amber-200{% else %}bg-emerald-50 text-emerald-700 border-emerald-200{% endif %}">
+                    <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+                    <p>{{ message }}</p>
+                </div>
+            {% endfor %}{% endif %}
+        {% endwith %}
+
+        {% if statistik.terlambat > 0 %}
+        <div class="p-4 mb-6 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 shadow-sm">
+            <div class="bg-red-100 text-red-600 p-1.5 rounded-lg shrink-0 mt-0.5">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <p class="text-sm text-red-700">Kamu memiliki <strong class="font-bold">{{ statistik.terlambat }} buku</strong> yang sudah melewati batas pengembalian. Segera kembalikan atau perpanjang.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white border border-navy/10 rounded-xl p-4 relative overflow-hidden group hover:-translate-y-1 transition-transform shadow-sm">
+                <div class="absolute top-0 left-0 w-full h-1 bg-blue"></div>
+                <i data-lucide="book-open" class="absolute top-4 right-4 text-slate-100 w-8 h-8 group-hover:text-blue/10 transition-colors"></i>
+                <div class="text-2xl font-bold text-slate-800 mb-1 relative z-10">{{ statistik.total_pinjam }}</div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 relative z-10">Total Pernah Pinjam</div>
+            </div>
+            <div class="bg-white border border-navy/10 rounded-xl p-4 relative overflow-hidden group hover:-translate-y-1 transition-transform shadow-sm">
+                <div class="absolute top-0 left-0 w-full h-1 bg-amber-500"></div>
+                <i data-lucide="bookmark" class="absolute top-4 right-4 text-slate-100 w-8 h-8 group-hover:text-amber-50 transition-colors"></i>
+                <div class="text-2xl font-bold text-slate-800 mb-1 relative z-10">{{ statistik.sedang_dipinjam }}</div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 relative z-10">Sedang Dipinjam</div>
+            </div>
+            <div class="bg-white border border-navy/10 rounded-xl p-4 relative overflow-hidden group hover:-translate-y-1 transition-transform shadow-sm">
+                <div class="absolute top-0 left-0 w-full h-1 bg-emerald-500"></div>
+                <i data-lucide="check-square" class="absolute top-4 right-4 text-slate-100 w-8 h-8 group-hover:text-emerald-50 transition-colors"></i>
+                <div class="text-2xl font-bold text-slate-800 mb-1 relative z-10">{{ statistik.sudah_kembali }}</div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 relative z-10">Sudah Dikembalikan</div>
+            </div>
+            <div class="bg-white border border-navy/10 rounded-xl p-4 relative overflow-hidden group hover:-translate-y-1 transition-transform shadow-sm">
+                <div class="absolute top-0 left-0 w-full h-1 {% if statistik.terlambat > 0 %}bg-red-500{% else %}bg-navy{% endif %}"></div>
+                <i data-lucide="alert-circle" class="absolute top-4 right-4 text-slate-100 w-8 h-8 group-hover:text-red-50 transition-colors"></i>
+                <div class="text-2xl font-bold text-slate-800 mb-1 relative z-10">{{ statistik.terlambat }}</div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 relative z-10">Terlambat</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <div class="lg:col-span-5 space-y-6">
+                
+                <div class="bg-white rounded-xl border border-navy/10 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3.5 border-b border-navy/10 flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-navy flex items-center gap-2"><i data-lucide="book-key" class="w-4 h-4 text-blue"></i> Sedang Dipinjam</h3>
+                        {% if dipinjam %}<span class="px-2.5 py-0.5 bg-sky/20 text-navy text-[10px] font-bold rounded-full border border-sky/30">{{ dipinjam|length }}</span>{% endif %}
+                    </div>
+                    <div class="p-5">
+                        {% if not dipinjam %}
+                        <div class="text-center py-6 text-slate-400">
+                            <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+                            <p class="text-xs">Tidak ada buku yang sedang dipinjam.</p>
+                        </div>
+                        {% else %}
+                        <div class="space-y-4">
+                            {% for dp in dipinjam %}
+                            <div class="p-4 rounded-xl border {% if dp.terlambat %}border-red-300 bg-red-50/50{% elif dp.sisa_hari is not none and dp.sisa_hari <= 2 %}border-amber-300 bg-amber-50/50{% else %}border-emerald-200 bg-emerald-50/30{% endif %} hover:shadow-md transition-shadow">
+                                <div class="flex justify-between items-start mb-3 gap-2">
+                                    <div>
+                                        <h4 class="text-sm font-bold text-slate-800">{{ dp.judul }}</h4>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">{{ dp.penulis }}</p>
+                                    </div>
+                                    {% if dp.terlambat %}
+                                        <span class="shrink-0 px-2 py-1 bg-red-100 text-red-700 text-[10px] font-bold rounded-full border border-red-200">Terlambat</span>
+                                    {% elif dp.sisa_hari is not none and dp.sisa_hari <= 2 %}
+                                        <span class="shrink-0 px-2 py-1 bg-amber-100 text-amber-700 text-[10px] font-bold rounded-full border border-amber-200">Hampir Batas</span>
+                                    {% else %}
+                                        <span class="shrink-0 px-2 py-1 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded-full border border-emerald-200">Aman</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="grid grid-cols-2 gap-3 mb-3">
+                                    <div>
+                                        <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Dipinjam</div>
+                                        <div class="text-[11px] font-semibold text-slate-700">{{ dp.waktu_pinjam }}</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Batas Kembali</div>
+                                        <div class="text-[11px] font-bold {% if dp.terlambat %}text-red-600{% else %}text-slate-700{% endif %}">{{ dp.batas_kembali }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap gap-1.5 mb-4">
+                                    <span class="px-2 py-1 bg-navy/5 text-navy text-[10px] font-semibold rounded-md border border-navy/10 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> {{ dp.durasi }} hari dipinjam</span>
+                                    
+                                    {% if dp.terlambat %}
+                                        <span class="px-2 py-1 bg-red-100 text-red-700 text-[10px] font-bold rounded-md flex items-center gap-1"><i data-lucide="alert-circle" class="w-3 h-3"></i> Terlambat {{ dp.hari_terlambat }} hari</span>
+                                    {% elif dp.sisa_hari is not none %}
+                                        <span class="px-2 py-1 {% if dp.sisa_hari <= 2 %}bg-amber-100 text-amber-700{% else %}bg-emerald-100 text-emerald-700{% endif %} text-[10px] font-bold rounded-md flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> Sisa {{ dp.sisa_hari }} hari</span>
+                                    {% endif %}
+                                    
+                                    {% if dp.diperpanjang > 0 %}
+                                        <span class="px-2 py-1 bg-sky/20 text-navy-light text-[10px] font-semibold rounded-md flex items-center gap-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i> Diperpanjang {{ dp.diperpanjang }}×</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="flex gap-2">
+                                    <form method="POST" class="flex-1">
+                                        <input type="hidden" name="action" value="kembali">
+                                        <input type="hidden" name="id_transaksi" value="{{ dp.id }}">
+                                        <button type="submit" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+                                            <i data-lucide="corner-down-left" class="w-3.5 h-3.5"></i> Kembalikan
+                                        </button>
+                                    </form>
+                                    <form method="POST" class="flex-1">
+                                        <input type="hidden" name="action" value="perpanjang">
+                                        <input type="hidden" name="id_transaksi" value="{{ dp.id }}">
+                                        <button type="submit" class="w-full py-2 bg-white border border-navy/20 text-navy hover:bg-navy hover:text-white rounded-md text-xs font-bold transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-navy" {% if not dp.bisa_perpanjang %}disabled title="Batas perpanjangan tercapai"{% endif %}>
+                                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> 7 Hari
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if riwayat %}
+                <div class="bg-white rounded-xl border border-navy/10 shadow-sm overflow-hidden">
+                    <div class="px-5 py-3.5 border-b border-navy/10 flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-navy flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-blue"></i> Riwayat Terakhir</h3>
+                        <span class="px-2.5 py-0.5 bg-navy/5 text-navy/60 text-[9px] font-bold rounded-full uppercase tracking-widest border border-navy/10">10 Data</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left whitespace-nowrap">
+                            <thead>
+                                <tr class="bg-cream/50 text-[9px] font-bold text-slate-500 uppercase tracking-widest border-b border-navy/5">
+                                    <th class="px-4 py-2.5">Judul</th>
+                                    <th class="px-4 py-2.5">Pinjam</th>
+                                    <th class="px-4 py-2.5">Kembali</th>
+                                    <th class="px-4 py-2.5">Durasi</th>
+                                    <th class="px-4 py-2.5">Ket.</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-xs divide-y divide-navy/5">
+                                {% for r in riwayat %}
+                                <tr class="hover:bg-cream/30 transition-colors">
+                                    <td class="px-4 py-2.5 font-semibold text-slate-700">{{ r.judul }}</td>
+                                    <td class="px-4 py-2.5 text-[10px] text-slate-500">{{ r.waktu_pinjam }}</td>
+                                    <td class="px-4 py-2.5 text-[10px] text-slate-500">{{ r.waktu_kembali }}</td>
+                                    <td class="px-4 py-2.5"><span class="px-1.5 py-0.5 bg-navy/5 text-navy rounded text-[10px] font-bold">{{ r.durasi }}h</span></td>
+                                    <td class="px-4 py-2.5">
+                                        {% if r.terlambat %}
+                                            <span class="px-1.5 py-0.5 bg-red-50 text-red-600 rounded border border-red-200 text-[10px] font-bold">Telat</span>
+                                        {% else %}
+                                            <span class="px-1.5 py-0.5 bg-emerald-50 text-emerald-600 rounded border border-emerald-200 text-[10px] font-bold">Tepat</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="lg:col-span-7">
+                <div class="bg-white rounded-xl border border-navy/10 shadow-sm overflow-hidden flex flex-col h-full">
+                    <div class="px-5 py-3.5 border-b border-navy/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                        <h3 class="text-sm font-bold text-navy flex items-center gap-2"><i data-lucide="library-big" class="w-4 h-4 text-blue"></i> Daftar Buku</h3>
+                        <span class="px-2.5 py-0.5 bg-sky/20 border border-sky/30 text-navy text-[10px] font-bold rounded-full">{{ buku|length }} judul</span>
+                    </div>
+                    
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse whitespace-nowrap">
+                            <thead>
+                                <tr class="bg-cream/80 text-[10px] font-bold text-slate-500 uppercase tracking-widest border-b border-navy/10">
+                                    <th class="px-5 py-3.5">Judul Buku</th>
+                                    <th class="px-5 py-3.5">Jenis</th>
+                                    <th class="px-5 py-3.5">Penulis & Penerbit</th>
+                                    <th class="px-5 py-3.5 text-center">Stok</th>
+                                    <th class="px-5 py-3.5 text-right">Pinjam</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-xs divide-y divide-navy/5">
+                                {% for b in buku %}
+                                <tr class="hover:bg-cream/50 transition-colors">
+                                    <td class="px-5 py-3.5 font-bold text-slate-800">{{ b.judul }}</td>
+                                    <td class="px-5 py-3.5"><span class="px-2.5 py-1 bg-sky/10 border border-sky/20 text-navy font-bold rounded-full text-[10px]">{{ b.jenis }}</span></td>
+                                    <td class="px-5 py-3.5">
+                                        <div class="font-medium text-slate-700">{{ b.penulis }}</div>
+                                        <div class="text-[10px] text-slate-400 mt-0.5">{{ b.penerbit }}</div>
+                                    </td>
+                                    <td class="px-5 py-3.5 text-center">
+                                        <span class="px-2.5 py-1 text-[10px] font-bold rounded-full border {% if b.stok > 0 %}bg-emerald-50 border-emerald-200 text-emerald-700{% else %}bg-slate-50 border-slate-200 text-slate-500{% endif %}">{{ b.stok }}</span>
+                                    </td>
+                                    <td class="px-5 py-3.5 text-right">
+                                        <form method="POST">
+                                            <input type="hidden" name="action" value="pinjam">
+                                            <input type="hidden" name="id_buku" value="{{ b.id }}">
+                                            <button type="submit" class="px-4 py-1.5 bg-navy hover:bg-navy-dark text-white rounded text-xs font-bold transition-colors disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed shadow-sm" {% if b.stok == 0 %}disabled{% endif %}>
+                                                Pinjam
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% if not buku %}
+                                <tr><td colspan="5" class="px-5 py-10 text-center text-slate-400 text-sm">Belum ada buku tersedia.</td></tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="px-5 py-3.5 bg-navy/5 border-t border-navy/10 text-[11px] text-slate-500 flex items-center gap-2 shrink-0">
+                        <i data-lucide="info" class="w-4 h-4 text-blue"></i>
+                        <p>Batas peminjaman <strong class="text-navy font-bold">{{ durasi_pinjam }} hari</strong>. Dapat diperpanjang <strong class="text-navy font-bold">{{ maks_perpanjang }}×</strong>.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
